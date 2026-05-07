@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Веб-нотатник</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     ГОЛОВНА СТОРІНКА
+     ════════════════════════════════════════════════════════════ -->
+
+<header>
+  <div class="logo">Веб<span>·</span>Нотатник</div>
+  <button class="btn-add" id="btnAddNote">+ Додати нотатку</button>
+</header>
+
+<main class="container">
+  <div class="section-label" id="countLabel">Нотатки</div>
+  <div class="notes-grid" id="notesGrid"></div>
+</main>
+
+<!-- Модальне вікно: додати / редагувати -->
+<div class="overlay" id="formOverlay">
+  <div class="modal">
+    <button class="btn-close" id="btnCloseForm">&#x2715;</button>
+    <h2 class="modal-title" id="formTitle">Нова нотатка</h2>
+    <div class="field">
+      <label for="inputTitle">Заголовок</label>
+      <input type="text" id="inputTitle" placeholder="Введіть заголовок…" maxlength="100" />
+    </div>
+    <div class="field">
+      <label for="inputBody">Текст нотатки</label>
+      <textarea id="inputBody" placeholder="Введіть текст…"></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn-secondary" id="btnCancelForm">Скасувати</button>
+      <button class="btn-primary" style="width:auto;" id="btnSaveNote">Зберегти</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модальне вікно: QR-код -->
+<div class="overlay" id="qrOverlay">
+  <div class="modal">
+    <button class="btn-close" id="btnCloseQr">&#x2715;</button>
+    <h2 class="modal-title">QR-код нотатки</h2>
+    <div class="qr-container">
+      <div class="qr-note-title" id="qrNoteTitle"></div>
+      <div class="qr-box" id="qrCanvas"></div>
+      <div class="qr-note-link" id="qrLink"></div>
+      <div class="qr-hint">Відскануйте, щоб відкрити нотатку на іншому пристрої</div>
+    </div>
+  </div>
+</div>
+
+<!-- Модальне вікно: підтвердження видалення -->
+<div class="overlay" id="deleteOverlay">
+  <div class="modal">
+    <button class="btn-close" id="btnCloseDelete">&#x2715;</button>
+    <h2 class="modal-title">Видалити нотатку?</h2>
+    <p class="confirm-text">
+      Ви впевнені, що хочете видалити нотатку <strong id="deleteNoteName"></strong>?
+      Цю дію неможливо скасувати.
+    </p>
+    <div class="form-actions">
+      <button class="btn-secondary" id="btnCancelDelete">Скасувати</button>
+      <button class="btn-danger"    id="btnConfirmDelete">Видалити</button>
+    </div>
+  </div>
+</div>
+
+<!-- Порядок важливий: спочатку моделі, потім головний клас -->
+<script src="Note.js"></script>
+<script src="NoteRepository.js"></script>
+<script src="NoteApp.js"></script>
+
+</body>
+</html>

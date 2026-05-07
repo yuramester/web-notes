@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Нотатка — перегляд</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink:    #1a1814;
+      --paper:  #f5f0e8;
+      --aged:   #e8dfc9;
+      --accent: #7c3d12;
+      --muted:  #7a6f5e;
+      --line:   #d4c9b0;
+    }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Source Sans 3', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 24px;
+      background-image: repeating-linear-gradient(
+        0deg, transparent, transparent 27px,
+        var(--line) 27px, var(--line) 28px
+      );
+    }
+    .back-link {
+      align-self: flex-start;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      margin-bottom: 40px;
+      transition: opacity .2s;
+    }
+    .back-link:hover { opacity: .7; }
+    .badge {
+      background: var(--aged);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 32px;
+    }
+    .note-card {
+      background: #fffdf7;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      width: 100%;
+      max-width: 680px;
+      padding: 48px 56px;
+      box-shadow: 4px 4px 0 var(--aged), 8px 8px 0 var(--line);
+    }
+    .note-date  { font-size: 12px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 16px; }
+    .note-title { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700; line-height: 1.2; margin-bottom: 28px; }
+    .divider    { width: 48px; height: 2px; background: var(--accent); margin-bottom: 28px; }
+    .note-body  { font-size: 17px; line-height: 1.9; color: #3a342a; white-space: pre-wrap; word-break: break-word; }
+    .not-found  { text-align: center; padding: 80px 24px; }
+    .not-found h1 { font-family: 'Playfair Display', serif; font-size: 48px; color: var(--muted); margin-bottom: 16px; }
+    .not-found p  { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <a class="back-link" href="index.html">← До нотатника</a>
+  <div class="badge">Режим читання</div>
+  <div id="app"></div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const encodedData = params.get('data');
+    const id = params.get('id');
+    let note = null;
+
+    // Основний режим: нотатка передається прямо в QR-посиланні.
+    if (encodedData) {
+      try {
+        note = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(encodedData)))));
+      } catch (error) {
+        note = null;
+      }
+    }
+
+    // Запасний режим: перегляд нотатки з localStorage на тому самому пристрої.
+    if (!note && id) {
+      const notes = JSON.parse(localStorage.getItem('webnotes') || '[]');
+      note = notes.find(n => n.id === id) || null;
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    const app = document.getElementById('app');
+
+    if (!note) {
+      app.innerHTML = `
+        <div class="not-found">
+          <h1>404</h1>
+          <p>Нотатку не знайдено або посилання пошкоджене.</p>
+        </div>`;
+    } else {
+      const date = new Date(note.createdAt || Date.now()).toLocaleDateString('uk-UA', {
+        day: 'numeric', month: 'long', year: 'numeric'
+      });
+      app.innerHTML = `
+        <div class="note-card">
+          <div class="note-date">${date}</div>
+          <h1 class="note-title">${esc(note.title)}</h1>
+          <div class="divider"></div>
+          <div class="note-body">${esc(note.body)}</div>
+        </div>`;
+    }
+  </script>
+</body>
+</html>
